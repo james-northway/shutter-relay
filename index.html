@@ -63,7 +63,8 @@
   }
 
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  /* The page itself never scrolls; only the middle area can, so the tab bar is always on screen. */
+  html, body { height: 100%; overflow: hidden; }
   body {
     margin: 0;
     background: var(--bg);
@@ -80,7 +81,8 @@
   .app {
     width: 100%;
     max-width: 460px;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     background: var(--bg);
@@ -88,7 +90,8 @@
   }
   @media (min-width: 520px) {
     .app {
-      min-height: 92vh;
+      height: 92vh;
+      height: 92dvh;
       margin: 4vh 0;
       border: 1px solid var(--border);
       border-radius: 28px;
@@ -98,10 +101,9 @@
   }
 
   h1, h2, h3 { font-family: 'Big Shoulders Display', system-ui, sans-serif; margin: 0; text-wrap: balance; }
-  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
   header {
-    padding: 18px 20px 14px;
+    padding: 12px 18px 10px;
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
@@ -119,15 +121,15 @@
   }
   .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .gear-btn {
-    background: none; border: none; color: var(--text-dim); font-size: 15px;
-    cursor: pointer; padding: 4px 6px; border-radius: 8px;
+    background: none; border: none; color: var(--text-dim); font-size: 16px;
+    cursor: pointer; padding: 4px 8px; border-radius: 8px;
   }
   .gear-btn:hover { background: var(--surface-2); }
   .event-name {
-    font-size: 30px;
+    font-size: 24px;
     font-weight: 800;
     line-height: 1.05;
-    margin-top: 4px;
+    margin-top: 2px;
     background: transparent;
     border: none;
     color: var(--text);
@@ -136,45 +138,41 @@
     font-family: 'Big Shoulders Display', system-ui, sans-serif;
   }
   .event-name:focus { outline: none; border-bottom: 2px solid var(--accent); }
-  .event-name:disabled { color: var(--text); opacity: 1; -webkit-text-fill-color: var(--text); }
   .status-row {
     display: flex;
     flex-wrap: wrap;
-    row-gap: 4px;
-    gap: 14px;
-    margin-top: 8px;
-    font-size: 12.5px;
+    row-gap: 2px;
+    column-gap: 12px;
+    margin-top: 4px;
+    font-size: 12px;
     color: var(--text-dim);
   }
   .status-row b { color: var(--text); font-weight: 600; }
 
-  main { flex: 1; overflow-y: auto; padding: 16px 20px 20px; }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px; }
 
   .hint {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 12px 14px;
     font-size: 13.5px;
-    line-height: 1.55;
+    line-height: 1.5;
     color: var(--text-dim);
   }
   .hint strong { color: var(--text); }
-  .hint ol, .hint ul { margin: 8px 0 0; padding-left: 18px; }
-  .hint li { margin-bottom: 4px; }
 
   .field-label {
     font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--text-dim); margin: 16px 0 6px;
+    color: var(--text-dim); margin: 14px 0 6px;
   }
-  .field-label:first-child { margin-top: 0; }
 
   .btn {
     font-family: 'IBM Plex Sans', sans-serif;
     font-weight: 600;
     font-size: 14.5px;
     border-radius: 12px;
-    padding: 13px 18px;
+    padding: 11px 16px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -183,7 +181,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: 46px;
     transition: transform 0.08s ease, opacity 0.15s ease;
   }
   .btn:active { transform: scale(0.97); }
@@ -193,11 +191,12 @@
   .btn-danger-ghost { background: transparent; border-color: transparent; color: var(--danger); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-row { display: flex; gap: 10px; }
+  .btn-row > .btn { flex: 1; }
 
   input[type="text"], input[type="search"], input[type="password"], select {
     font-family: 'IBM Plex Sans', sans-serif;
     font-size: 15px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--surface);
@@ -205,90 +204,18 @@
     width: 100%;
   }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-  select { appearance: none; -webkit-appearance: none; background-image: none; }
 
-  .guest-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--surface);
-    margin-bottom: 8px;
-  }
-  .guest-thumb {
-    width: 44px; height: 44px;
-    border-radius: 8px;
-    background: #fff;
-    padding: 3px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
-  }
-  .guest-thumb img { width: 100%; height: 100%; object-fit: contain; }
-  .guest-info { flex: 1; min-width: 0; }
-  .guest-label { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chip {
-    display: inline-block;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-top: 3px;
-    font-weight: 500;
-  }
-  .chip-pending { background: var(--accent-soft); color: var(--accent); }
-  .chip-shown { background: var(--success-soft); color: var(--success); }
-  .icon-btn {
-    width: 36px; height: 36px;
-    border-radius: 9px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-dim);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; flex-shrink: 0;
-    font-size: 15px;
-  }
-  .icon-btn:active { transform: scale(0.94); }
-
-  .empty-state { text-align: center; padding: 40px 10px; color: var(--text-dim); }
-  .empty-state .big-emoji { font-size: 34px; margin-bottom: 8px; }
-
-  .spotlight-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
-  .ticket {
-    width: 100%; max-width: 300px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    box-shadow: 0 16px 40px var(--shadow);
-    overflow: hidden;
-  }
-  .ticket-stub { padding: 18px 20px 14px; text-align: center; }
-  .ticket-eyebrow {
-    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--text-dim);
-  }
-  .ticket-label { font-size: 30px; font-weight: 800; line-height: 1.05; margin-top: 2px; overflow-wrap: anywhere; }
-  .ticket-perf { height: 0; border-top: 2px dashed var(--border); position: relative; }
-  .ticket-perf::before, .ticket-perf::after {
-    content: ""; position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg);
-  }
-  .ticket-perf::before { left: -9px; }
-  .ticket-perf::after { right: -9px; }
-  .ticket-qr { background: #ffffff; padding: 22px; display: flex; align-items: center; justify-content: center; }
-  .ticket-qr img { width: 100%; max-width: 220px; display: block; }
-  .progress-line { margin-top: 16px; font-size: 12.5px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; }
-  .spotlight-actions { width: 100%; max-width: 300px; margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
-
-  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-  .photo-cell { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  /* ---- Send Photos ---- */
+  .send-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .grid-area { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .grid-scroll { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; border-radius: 10px; }
+  .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .photo-cell { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
   .photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo-cell .badge {
-    position: absolute; top: 5px; left: 5px;
-    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase;
-    padding: 2px 6px; border-radius: 999px; font-weight: 600;
+    position: absolute; top: 4px; left: 4px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 5px; border-radius: 999px; font-weight: 600;
   }
   .badge-new { background: var(--accent); color: var(--accent-text); }
   .badge-sent { background: var(--success); color: #fff; }
@@ -298,28 +225,78 @@
     background: rgba(0,0,0,0.45); color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 10px;
   }
   .send-summary { font-size: 13px; color: var(--text-dim); margin-top: 12px; }
-  .send-msg { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
+  .send-msg { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; }
   .send-msg.ok { background: var(--success-soft); color: var(--success); }
   .send-msg.err { background: var(--danger-soft); color: var(--danger); }
+
+  /* ---- QR ticket ---- */
+  .spotlight-wrap { display: flex; flex-direction: column; align-items: center; }
+  .ticket {
+    width: 100%; max-width: 290px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px var(--shadow);
+    overflow: hidden;
+  }
+  .ticket-stub { padding: 12px 16px 10px; text-align: center; }
+  .ticket-eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text-dim);
+  }
+  .ticket-label { font-size: 22px; font-weight: 800; line-height: 1.1; margin-top: 2px; overflow-wrap: break-word; }
+  .ticket-perf { height: 0; border-top: 2px dashed var(--border); position: relative; }
+  .ticket-perf::before, .ticket-perf::after {
+    content: ""; position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg);
+  }
+  .ticket-perf::before { left: -9px; }
+  .ticket-perf::after { right: -9px; }
+  /* QR stays on white so any phone camera can read it, in light or dark mode */
+  .ticket-qr { background: #ffffff; padding: 14px; display: flex; align-items: center; justify-content: center; }
+  .ticket-qr img { display: block; width: 200px; width: min(220px, 30vh, 62vw); width: min(220px, 30dvh, 62vw); }
+  .progress-line { margin-top: 10px; font-size: 12px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; text-align: center; }
+  .spotlight-actions { width: 100%; max-width: 290px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* ---- Guests list ---- */
+  .guest-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface); margin-bottom: 8px;
+  }
+  .guest-thumb { width: 42px; height: 42px; border-radius: 8px; background: #fff; padding: 3px; flex-shrink: 0; border: 1px solid var(--border); }
+  .guest-thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .guest-info { flex: 1; min-width: 0; }
+  .guest-label { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-top: 3px; font-weight: 500;
+    background: var(--success-soft); color: var(--success);
+  }
+  .chip-empty { background: var(--accent-soft); color: var(--accent); }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-dim); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; font-size: 15px;
+  }
+
+  .empty-state { text-align: center; padding: 28px 10px; color: var(--text-dim); }
+  .empty-state .big-emoji { font-size: 32px; margin-bottom: 8px; }
 
   nav.tabbar {
     display: flex; border-top: 1px solid var(--border); background: var(--surface);
     flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom);
   }
   .tab {
-    flex: 1; background: none; border: none; padding: 10px 4px 12px;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    color: var(--text-dim); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; min-height: 56px;
+    flex: 1; background: none; border: none; padding: 8px 4px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--text-dim); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; min-height: 54px;
   }
   .tab .tab-icon { font-size: 19px; }
   .tab .tab-label { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
   .tab.active { color: var(--accent); }
 
-  .hidden { display: none !important; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-
-  a.link { color: var(--accent); text-decoration: none; font-weight: 600; }
-  a.link:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -337,9 +314,9 @@
   <main id="main"></main>
 
   <nav class="tabbar">
-    <button class="tab" data-tab="guests"><span class="tab-icon">📋</span><span class="tab-label">Guests</span></button>
-    <button class="tab" data-tab="next"><span class="tab-icon">🎫</span><span class="tab-label">Next Up</span></button>
     <button class="tab" data-tab="send"><span class="tab-icon">📤</span><span class="tab-label">Send Photos</span></button>
+    <button class="tab" data-tab="qr"><span class="tab-icon">🎫</span><span class="tab-label">QR Code</span></button>
+    <button class="tab" data-tab="guests"><span class="tab-icon">📋</span><span class="tab-label">Guests</span></button>
   </nav>
 </div>
 
@@ -350,6 +327,7 @@
 (function () {
   "use strict";
 
+  var APP_VERSION = "v6";
   var STORAGE_KEY = "shutterRelay.v2";
   var API_BASE = "https://app.zenfolio.com/api/public-api/v1.0";
   var ROOT_FOLDER_ID = "861489fd-b582-4805-8be8-81775bf91cd4";
@@ -364,20 +342,17 @@
     { id: 41, name: "School" }, { id: 43, name: "Sport" }, { id: 46, name: "Theater" }
   ];
 
-  var APP_VERSION = "v5";
+  var NETWORK_ERROR = "Couldn't reach Zenfolio. Check your signal. If this page is open inside Claude, open the hosted copy in Chrome instead (Claude's viewer blocks calls to Zenfolio).";
 
   // Pasted keys sometimes carry invisible characters (line breaks, zero-width spaces).
   // Browsers refuse to send headers containing those, which surfaces as "Failed to fetch".
-  function cleanKey(k) {
-    return String(k || "").replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]/g, "");
-  }
+  function cleanKey(k) { return String(k || "").replace(/[\s ​-‍⁠﻿]/g, ""); }
   function keyLooksValid(k) { return /^[0-9a-f]{64}$/i.test(k); }
 
-  var NETWORK_ERROR = "Couldn't reach Zenfolio. Check your signal. If this page is open inside Claude, open the hosted copy in Chrome instead (Claude's viewer blocks calls to Zenfolio).";
-
   var state = loadState();
+  if (state.activeTab === "next") state.activeTab = "qr";   // tab was renamed in v6
   var pendingPhotoFiles = [];
-  var photoObjectUrls = [];
+  var sendTargetId = "__new";   // "Upload to" choice on the Send Photos screen
 
   function defaultState() {
     return {
@@ -386,9 +361,9 @@
       eventName: "Untitled Event",
       eventFolderId: null,
       shootTypeId: 44,
-      activeTab: "guests",
-      guests: [],          // {id, galleryId, alias, url, label, status:'pending'|'shown', photoCount, qrDataUrl}
-      guestPrefix: "",     // e.g. "test_folder" -> galleries test_folder_0001, _0002, ...
+      activeTab: "send",
+      guests: [],          // {id, galleryId, alias, url, label, photoCount, qrDataUrl}
+      guestPrefix: "",     // "test_folder" -> galleries test_folder_0001_xxxxxx, _0002_xxxxxx, ...
       guestCounter: 0,
       currentGuestId: null,
       lastSyncAt: null
@@ -451,159 +426,6 @@
     return dataUrl;
   }
 
-  // ---------- Header ----------
-  var eventNameInput = document.getElementById("eventName");
-  eventNameInput.value = state.eventName;
-  eventNameInput.addEventListener("change", function () {
-    state.eventName = eventNameInput.value.trim() || "Untitled Event";
-    saveState();
-  });
-  document.getElementById("settingsBtn").addEventListener("click", function () {
-    state.activeTab = "settings";
-    saveState();
-    render();
-  });
-
-  function formatMinutesAgo(ts) {
-    if (!ts) return null;
-    var mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
-    if (mins < 1) return "just now";
-    if (mins === 1) return "1 min ago";
-    if (mins < 60) return mins + " min ago";
-    var hrs = Math.floor(mins / 60);
-    return hrs + "h " + (mins % 60) + "m ago";
-  }
-
-  function renderStatusRow() {
-    if (!state.appKey || !state.userKey) {
-      document.getElementById("statusRow").innerHTML = '<span style="color:var(--danger);">Not connected to Zenfolio</span>';
-      return;
-    }
-    var pending = state.guests.filter(function (g) { return g.status === "pending"; }).length;
-    var totalPhotos = state.guests.reduce(function (s, g) { return s + (g.photoCount || 0); }, 0);
-    var syncMins = state.lastSyncAt ? Math.round((Date.now() - state.lastSyncAt) / 60000) : null;
-    var syncLabel = state.lastSyncAt ? formatMinutesAgo(state.lastSyncAt) : "no uploads yet";
-    var syncColor = (syncMins === null || syncMins < 20) ? "var(--text-dim)" : (syncMins < 40 ? "var(--accent)" : "var(--danger)");
-    document.getElementById("statusRow").innerHTML =
-      '<span><b>' + state.guests.length + '</b> guests</span>' +
-      '<span><b>' + pending + '</b> waiting</span>' +
-      '<span><b>' + totalPhotos + '</b> uploaded</span>' +
-      '<span style="color:' + syncColor + ';">Last upload: <b style="color:' + syncColor + ';">' + syncLabel + '</b></span>';
-  }
-
-  // ---------- Tabs ----------
-  var tabButtons = document.querySelectorAll(".tab");
-  tabButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      state.activeTab = btn.getAttribute("data-tab");
-      saveState();
-      render();
-    });
-  });
-  function updateTabHighlight() {
-    tabButtons.forEach(function (btn) {
-      btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
-    });
-  }
-
-  // ---------- Settings (Zenfolio connection) ----------
-  function renderSettingsTab(container) {
-    var wrap = document.createElement("div");
-    wrap.innerHTML =
-      '<div class="hint" style="margin-bottom:14px;">' +
-        'Paste the two keys from your Zenfolio Partner API Account (Application key) and the one-time connection screen (User key). ' +
-        'These are stored only in this browser — never published in the app\'s code.' +
-      '</div>' +
-      '<div class="field-label">Application API Key</div>' +
-      '<input type="password" id="appKeyInput" placeholder="Application API Key" value="' + escapeHtml(state.appKey) + '" />' +
-      '<div class="field-label">User API Key</div>' +
-      '<input type="password" id="userKeyInput" placeholder="User API Key" value="' + escapeHtml(state.userKey) + '" />' +
-      '<div class="btn-row" style="margin-top:16px;">' +
-        '<button class="btn btn-accent" id="saveKeysBtn" style="flex:1;">Save</button>' +
-        '<button class="btn" id="testConnBtn" style="flex:1;">Test Connection</button>' +
-        '<button class="btn" id="backFromSettingsBtn" style="flex:1;">Back</button>' +
-      '</div>' +
-      '<div id="settingsMsg"></div>';
-    container.innerHTML = "";
-    container.appendChild(wrap);
-
-    function saveKeys() {
-      state.appKey = cleanKey(document.getElementById("appKeyInput").value);
-      state.userKey = cleanKey(document.getElementById("userKeyInput").value);
-      saveState();
-      var problems = [];
-      if (!keyLooksValid(state.appKey)) problems.push("Application key is " + state.appKey.length + " characters (expected 64 letters/numbers)");
-      if (!keyLooksValid(state.userKey)) problems.push("User key is " + state.userKey.length + " characters (expected 64 letters/numbers)");
-      return problems;
-    }
-    document.getElementById("saveKeysBtn").addEventListener("click", function () {
-      var problems = saveKeys();
-      document.getElementById("settingsMsg").innerHTML = problems.length
-        ? '<div class="send-msg err">Saved, but check: ' + escapeHtml(problems.join("; ")) + '.</div>'
-        : '<div class="send-msg ok">Saved.</div>';
-    });
-    document.getElementById("testConnBtn").addEventListener("click", async function () {
-      var msg = document.getElementById("settingsMsg");
-      var problems = saveKeys();
-      msg.innerHTML = '<div class="send-msg ok">Testing…</div>';
-      try {
-        await apiRequestJson("GET", "/connection", undefined);
-        msg.innerHTML = '<div class="send-msg ok">Connected to Zenfolio. You\'re good to start an event.</div>';
-      } catch (err) {
-        msg.innerHTML = '<div class="send-msg err">' + escapeHtml(err.message) +
-          (problems.length ? '<br>Also: ' + escapeHtml(problems.join("; ")) : '') +
-          '<br><span style="opacity:.8">App ' + APP_VERSION + ' · ' + escapeHtml(location.host || "local file") + '</span></div>';
-      }
-    });
-    document.getElementById("backFromSettingsBtn").addEventListener("click", function () {
-      state.activeTab = "guests";
-      saveState();
-      render();
-    });
-  }
-
-  // ---------- Event setup (inside Guests tab, before an event folder exists) ----------
-  function renderEventSetup(container) {
-    var wrap = document.createElement("div");
-    var options = SHOOT_TYPES.map(function (t) {
-      return '<option value="' + t.id + '"' + (t.id === state.shootTypeId ? " selected" : "") + '>' + t.name + '</option>';
-    }).join("");
-    wrap.innerHTML =
-      '<div class="hint" style="margin-bottom:14px;">' +
-        '<strong>Start a new event:</strong> this creates a folder in your Zenfolio account, and every guest gallery you add below lives inside it, using your "Guest Gallery (Hidden)" preset.' +
-      '</div>' +
-      '<div class="field-label">Event type</div>' +
-      '<select id="shootTypeSelect">' + options + '</select>' +
-      '<button class="btn btn-accent btn-block" id="startEventBtn" style="margin-top:16px;">Start Event</button>' +
-      '<div id="eventSetupMsg"></div>';
-    container.innerHTML = "";
-    container.appendChild(wrap);
-
-    document.getElementById("shootTypeSelect").addEventListener("change", function (e) {
-      state.shootTypeId = parseInt(e.target.value, 10);
-      saveState();
-    });
-
-    document.getElementById("startEventBtn").addEventListener("click", async function () {
-      var btn = this;
-      var msg = document.getElementById("eventSetupMsg");
-      btn.disabled = true;
-      msg.innerHTML = '<div class="send-msg ok">Creating event folder…</div>';
-      try {
-        var resp = await apiRequestJson("POST", "/folder", { parentId: ROOT_FOLDER_ID, name: state.eventName });
-        state.eventFolderId = resp.id;
-        state.guestPrefix = namePrefix(state.eventName);
-        state.guestCounter = 0;
-        saveState();
-        render();
-      } catch (err) {
-        msg.innerHTML = '<div class="send-msg err">Couldn\'t create the event folder: ' + escapeHtml(err.message) + '</div>';
-        btn.disabled = false;
-      }
-    });
-  }
-
-  // ---------- Guests tab ----------
   // "Test Folder" / "Test_folder" -> "test_folder". Zenfolio rejects % $ # @ ` ! ~ / \ in names.
   function namePrefix(eventName) {
     var p = String(eventName || "").trim().toLowerCase()
@@ -625,18 +447,20 @@
     return out;
   }
 
-  var addingGuest = false;
+  function pad4(n) { return ("0000" + n).slice(-4); }
+  function nextGuestPreview() {
+    return (state.guestPrefix || namePrefix(state.eventName)) + "_" + pad4((state.guestCounter || 0) + 1);
+  }
 
-  async function addGuest() {
-    if (addingGuest) return;   // ignore double-taps so we never create two galleries
-    addingGuest = true;
-    var addBtns = document.querySelectorAll("#addGuestBtn, #nextAddGuestBtn, #sendAddGuestBtn, #afterUploadAddBtn");
-    addBtns.forEach(function (b) { b.disabled = true; b.textContent = "Creating gallery…"; });
-
-    if (!state.guestPrefix) state.guestPrefix = namePrefix(state.eventName);
-    var nextNum = (state.guestCounter || 0) + 1;
-    var label = state.guestPrefix + "_" + ("0000" + nextNum).slice(-4) + "_" + randomCode(6);
+  // Creates the next numbered guest gallery on Zenfolio and its QR code. Returns the guest.
+  var creatingGuest = false;
+  async function createGuestGallery() {
+    if (creatingGuest) throw new Error("Already creating a gallery");
+    creatingGuest = true;
     try {
+      if (!state.guestPrefix) state.guestPrefix = namePrefix(state.eventName);
+      var nextNum = (state.guestCounter || 0) + 1;
+      var label = state.guestPrefix + "_" + pad4(nextNum) + "_" + randomCode(6);
       var created = await apiRequestJson("POST", "/gallery", {
         parentId: state.eventFolderId,
         name: label,
@@ -645,288 +469,233 @@
       });
       var details = await apiRequestJson("GET", "/gallery/" + created.id, undefined);
       var url = GALLERY_URL_BASE + details.alias;
-      var newGuest = {
+      var guest = {
         id: uid(),
         galleryId: created.id,
         alias: details.alias,
         url: url,
         label: label,
-        status: "pending",
         photoCount: 0,
         qrDataUrl: generateQrDataUrl(url, 240)
       };
-      state.guests.push(newGuest);
+      state.guests.push(guest);
       state.guestCounter = nextNum;
-      // Jump straight to the new guest's QR so it's ready to scan
-      state.currentGuestId = newGuest.id;
-      state.activeTab = "next";
       saveState();
-      addingGuest = false;
-      render();
-    } catch (err) {
-      addingGuest = false;
-      render();
-      alert("Couldn't create " + label + ": " + err.message);
+      return guest;
+    } finally {
+      creatingGuest = false;
     }
   }
 
-  function renderGuestsTab(container, filterText) {
-    var wrap = document.createElement("div");
+  async function uploadPhoto(guest, file, batchTimestamp, isCover) {
+    var fd = new FormData();
+    fd.append("galleryId", guest.galleryId);
+    fd.append("batchTimestamp", String(batchTimestamp));
+    fd.append("defaultCover", isCover ? "true" : "false");
+    fd.append("photo", file, file.name); // must be the last field
+    var res;
+    try {
+      res = await fetch(API_BASE + "/photo", { method: "POST", headers: apiHeaders(), body: fd });
+    } catch (netErr) {
+      throw new Error(NETWORK_ERROR + " [" + (netErr && netErr.message ? netErr.message : netErr) + "]");
+    }
+    if (!res.ok) {
+      var errText = await res.text();
+      throw new Error("HTTP " + res.status + (errText ? (" — " + errText.slice(0, 120)) : ""));
+    }
+  }
 
+  function goTo(tab) { state.activeTab = tab; saveState(); render(); }
+
+  // ---------- Header ----------
+  var eventNameInput = document.getElementById("eventName");
+  eventNameInput.value = state.eventName;
+  eventNameInput.addEventListener("change", function () {
+    state.eventName = eventNameInput.value.trim() || "Untitled Event";
+    saveState();
+    if (state.activeTab === "send") render();   // refresh the "New guest (...)" preview
+  });
+  document.getElementById("settingsBtn").addEventListener("click", function () { goTo("settings"); });
+
+  function formatMinutesAgo(ts) {
+    var mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (mins < 1) return "just now";
+    if (mins === 1) return "1 min ago";
+    if (mins < 60) return mins + " min ago";
+    return Math.floor(mins / 60) + "h " + (mins % 60) + "m ago";
+  }
+
+  function renderStatusRow() {
+    var row = document.getElementById("statusRow");
     if (!state.appKey || !state.userKey) {
-      wrap.innerHTML = '<div class="hint"><strong>Not connected yet.</strong> Tap ⚙ above and paste your Zenfolio API keys before starting an event.</div>';
-      container.innerHTML = "";
-      container.appendChild(wrap);
+      row.innerHTML = '<span style="color:var(--danger);">Not connected to Zenfolio — tap ⚙</span>';
       return;
     }
-
-    if (!state.eventFolderId) {
-      renderEventSetup(container);
-      return;
-    }
-
-    var addRow = document.createElement("div");
-    addRow.className = "btn-row";
-    addRow.style.marginBottom = "14px";
-    addRow.innerHTML = '<button class="btn btn-accent btn-block" id="addGuestBtn">＋ Add Guest</button>';
-    wrap.appendChild(addRow);
-
-    if (state.guests.length === 0) {
-      var empty = document.createElement("div");
-      empty.className = "hint";
-      empty.innerHTML = 'Tap Add Guest to create the first guest gallery. Galleries are named from your event name, e.g. <strong>' + escapeHtml((state.guestPrefix || namePrefix(state.eventName)) + '_0001_k7q2xz') + '</strong> (the random end keeps guests from guessing each other\'s links), and each one gets its own QR code automatically.';
-      wrap.appendChild(empty);
-      container.innerHTML = "";
-      container.appendChild(wrap);
-      document.getElementById("addGuestBtn").addEventListener("click", addGuest);
-      return;
-    }
-
-    var searchWrap = document.createElement("div");
-    searchWrap.style.marginBottom = "10px";
-    searchWrap.innerHTML = '<input type="search" id="guestSearch" placeholder="Search guests…" value="' + escapeHtml(filterText || "") + '" />';
-    wrap.appendChild(searchWrap);
-
-    var list = document.createElement("div");
-    var q = (filterText || "").toLowerCase();
-    var guests = state.guests.filter(function (g) { return g.label.toLowerCase().indexOf(q) !== -1; });
-    if (guests.length === 0) {
-      list.innerHTML = '<div class="empty-state">No guests match "' + escapeHtml(filterText) + '".</div>';
-    }
-    guests.forEach(function (g) {
-      var row = document.createElement("div");
-      row.className = "guest-row";
-      row.innerHTML =
-        '<div class="guest-thumb"><img src="' + g.qrDataUrl + '" alt="" /></div>' +
-        '<div class="guest-info">' +
-          '<div class="guest-label">' + escapeHtml(g.label) + '</div>' +
-          '<span class="chip ' + (g.status === "pending" ? "chip-pending" : "chip-shown") + '">' + (g.status === "pending" ? "Waiting" : "Shown") + '</span>' +
-          '<span class="chip chip-shown" style="margin-left:4px;">' + (g.photoCount || 0) + ' photos</span>' +
-        '</div>' +
-        '<button class="btn btn-ghost" style="min-height:auto;padding:8px 12px;" data-action="show" data-id="' + g.id + '">Show</button>' +
-        '<button class="icon-btn" data-action="remove" data-id="' + g.id + '" aria-label="Remove from this app\'s list">✕</button>';
-      list.appendChild(row);
-    });
-    wrap.appendChild(list);
-
-    var resetRow = document.createElement("div");
-    resetRow.style.marginTop = "18px";
-    resetRow.style.textAlign = "center";
-    resetRow.innerHTML = '<button class="btn btn-danger-ghost" id="resetEventBtn" style="min-height:auto;">Start a new event…</button>';
-    wrap.appendChild(resetRow);
-
-    container.innerHTML = "";
-    container.appendChild(wrap);
-
-    document.getElementById("addGuestBtn").addEventListener("click", addGuest);
-    var searchEl = document.getElementById("guestSearch");
-    searchEl.addEventListener("input", function () { renderGuestsTab(container, searchEl.value); });
-    if (filterText) { searchEl.focus(); searchEl.setSelectionRange(filterText.length, filterText.length); }
-
-    list.querySelectorAll('[data-action="show"]').forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.currentGuestId = btn.getAttribute("data-id");
-        state.activeTab = "next";
-        saveState();
-        render();
-      });
-    });
-    list.querySelectorAll('[data-action="remove"]').forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var id = btn.getAttribute("data-id");
-        var g = state.guests.find(function (x) { return x.id === id; });
-        var msg = g && g.photoCount > 0
-          ? 'Remove "' + g.label + '" from this app\'s list? Their Zenfolio gallery and ' + g.photoCount + ' uploaded photo(s) will NOT be deleted — do that in Zenfolio directly if you want it gone.'
-          : 'Remove "' + (g ? g.label : "this guest") + '" from this app\'s list? (Their empty Zenfolio gallery stays — delete it in Zenfolio directly if you want it gone.)';
-        if (!confirm(msg)) return;
-        state.guests = state.guests.filter(function (x) { return x.id !== id; });
-        if (state.currentGuestId === id) state.currentGuestId = null;
-        saveState();
-        render();
-      });
-    });
-    var resetBtn = document.getElementById("resetEventBtn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        if (confirm("Start a new event? This clears the guest list here (their Zenfolio galleries are untouched) and lets you create a new event folder.")) {
-          var keptKeys = { appKey: state.appKey, userKey: state.userKey };
-          state = Object.assign(defaultState(), keptKeys);
-          saveState();
-          eventNameInput.value = state.eventName;
-          render();
-        }
-      });
-    }
+    var totalPhotos = state.guests.reduce(function (s, g) { return s + (g.photoCount || 0); }, 0);
+    row.innerHTML =
+      '<span><b>' + state.guests.length + '</b> guests</span>' +
+      '<span><b>' + totalPhotos + '</b> photos</span>' +
+      '<span>Last upload: <b>' + (state.lastSyncAt ? formatMinutesAgo(state.lastSyncAt) : "none yet") + '</b></span>';
   }
 
-  // ---------- Next Up tab ----------
-  function nextPendingAfter(id) {
-    var order = state.guests;
-    var startIdx = order.findIndex(function (g) { return g.id === id; });
-    for (var i = startIdx + 1; i < order.length; i++) if (order[i].status === "pending") return order[i];
-    for (var j = 0; j <= startIdx; j++) if (order[j] && order[j].status === "pending") return order[j];
-    return null;
+  // ---------- Tabs ----------
+  var tabButtons = document.querySelectorAll(".tab");
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () { goTo(btn.getAttribute("data-tab")); });
+  });
+  function updateTabHighlight() {
+    tabButtons.forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+    });
   }
 
-  function renderNextTab(container) {
-    var wrap = document.createElement("div");
-    wrap.className = "spotlight-wrap";
+  function notConnected(container) {
+    container.innerHTML = '<div class="hint"><strong>Not connected yet.</strong> Tap ⚙ at the top and paste your Zenfolio API keys.</div>';
+  }
 
-    if (state.guests.length === 0) {
-      wrap.innerHTML = '<div class="empty-state"><div class="big-emoji">🎫</div>Add a guest on the Guests tab to get started.</div>';
-      container.innerHTML = ""; container.appendChild(wrap); return;
-    }
-
-    var current = state.guests.find(function (g) { return g.id === state.currentGuestId; });
-    if (!current) {
-      current = state.guests.find(function (g) { return g.status === "pending"; });
-      state.currentGuestId = current ? current.id : null;
-    }
-    if (!current) {
-      wrap.innerHTML =
-        '<div class="empty-state"><div class="big-emoji">🎉</div>Everyone so far has been shown their code.</div>' +
-        '<div class="spotlight-actions">' +
-          '<button class="btn btn-accent btn-block" id="nextAddGuestBtn">＋ Add Next Guest</button>' +
-          '<button class="btn btn-block" id="reviewLastBtn">← Show the last guest again</button>' +
-        '</div>';
-      container.innerHTML = ""; container.appendChild(wrap);
-      document.getElementById("nextAddGuestBtn").addEventListener("click", addGuest);
-      document.getElementById("reviewLastBtn").addEventListener("click", function () {
-        state.currentGuestId = state.guests[state.guests.length - 1].id;
-        saveState(); render();
-      });
-      return;
-    }
-
-    var idx = state.guests.findIndex(function (g) { return g.id === current.id; });
-    var pendingLeft = state.guests.filter(function (g) { return g.status === "pending"; }).length;
-
-    wrap.innerHTML =
-      '<div class="ticket">' +
-        '<div class="ticket-stub">' +
-          '<div class="ticket-eyebrow">Scan to view your photos</div>' +
-          '<div class="ticket-label">' + escapeHtml(current.label) + '</div>' +
-        '</div>' +
-        '<div class="ticket-perf"></div>' +
-        '<div class="ticket-qr"><img src="' + current.qrDataUrl + '" alt="QR code for ' + escapeHtml(current.label) + '" /></div>' +
+  // ---------- Settings ----------
+  function renderSettingsTab(container) {
+    container.innerHTML =
+      '<div class="hint">Paste the Application key (Zenfolio Partner API page) and the User key (from the one-time connection screen). They\'re stored only in this browser.</div>' +
+      '<div class="field-label">Application API Key</div>' +
+      '<input type="password" id="appKeyInput" placeholder="Application API Key" value="' + escapeHtml(state.appKey) + '" />' +
+      '<div class="field-label">User API Key</div>' +
+      '<input type="password" id="userKeyInput" placeholder="User API Key" value="' + escapeHtml(state.userKey) + '" />' +
+      '<div class="btn-row" style="margin-top:14px;">' +
+        '<button class="btn btn-accent" id="saveKeysBtn">Save</button>' +
+        '<button class="btn" id="testConnBtn">Test Connection</button>' +
       '</div>' +
-      '<div class="progress-line">GUEST ' + (idx + 1) + ' OF ' + state.guests.length + ' · ' + pendingLeft + ' WAITING</div>' +
-      '<div class="spotlight-actions">' +
-        '<button class="btn btn-accent btn-block" id="markShownBtn">✓ Shown — Next Guest</button>' +
-        '<div class="btn-row">' +
-          '<button class="btn" id="prevGuestBtn" style="flex:1;">← Previous</button>' +
-          '<button class="btn" id="skipGuestBtn" style="flex:1;">Skip →</button>' +
-        '</div>' +
-        '<button class="btn btn-block" id="nextAddGuestBtn">＋ Add Guest</button>' +
-        '<div id="nextMsg"></div>' +
-      '</div>';
+      '<button class="btn btn-block" id="backFromSettingsBtn" style="margin-top:10px;">Back</button>' +
+      '<div id="settingsMsg"></div>';
 
-    container.innerHTML = ""; container.appendChild(wrap);
-
-    document.getElementById("nextAddGuestBtn").addEventListener("click", addGuest);
-    document.getElementById("markShownBtn").addEventListener("click", function () {
-      current.status = "shown";
-      var next = nextPendingAfter(current.id);
-      state.currentGuestId = (next && next.id !== current.id) ? next.id : null;
-      saveState(); render();
+    function saveKeys() {
+      state.appKey = cleanKey(document.getElementById("appKeyInput").value);
+      state.userKey = cleanKey(document.getElementById("userKeyInput").value);
+      saveState();
+      renderStatusRow();
+      var problems = [];
+      if (!keyLooksValid(state.appKey)) problems.push("Application key is " + state.appKey.length + " characters (expected 64 letters/numbers)");
+      if (!keyLooksValid(state.userKey)) problems.push("User key is " + state.userKey.length + " characters (expected 64 letters/numbers)");
+      return problems;
+    }
+    document.getElementById("saveKeysBtn").addEventListener("click", function () {
+      var problems = saveKeys();
+      document.getElementById("settingsMsg").innerHTML = problems.length
+        ? '<div class="send-msg err">Saved, but check: ' + escapeHtml(problems.join("; ")) + '.</div>'
+        : '<div class="send-msg ok">Saved.</div>';
     });
-    document.getElementById("skipGuestBtn").addEventListener("click", function () {
-      var next = nextPendingAfter(current.id);
-      if (!next || next.id === current.id) {
-        document.getElementById("nextMsg").innerHTML = '<div class="send-msg err">No one else is waiting. Tap ＋ Add Guest to add the next person.</div>';
-        return;
+    document.getElementById("testConnBtn").addEventListener("click", async function () {
+      var msg = document.getElementById("settingsMsg");
+      var problems = saveKeys();
+      msg.innerHTML = '<div class="send-msg ok">Testing…</div>';
+      try {
+        await apiRequestJson("GET", "/connection", undefined);
+        msg.innerHTML = '<div class="send-msg ok">Connected to Zenfolio. You\'re good to go.</div>';
+      } catch (err) {
+        msg.innerHTML = '<div class="send-msg err">' + escapeHtml(err.message) +
+          (problems.length ? '<br>Also: ' + escapeHtml(problems.join("; ")) : '') +
+          '<br><span style="opacity:.8">App ' + APP_VERSION + ' · ' + escapeHtml(location.host || "local file") + '</span></div>';
       }
-      state.currentGuestId = next.id;
-      saveState(); render();
     });
-    document.getElementById("prevGuestBtn").addEventListener("click", function () {
-      var prevIdx = (idx - 1 + state.guests.length) % state.guests.length;
-      state.currentGuestId = state.guests[prevIdx].id;
-      saveState(); render();
+    document.getElementById("backFromSettingsBtn").addEventListener("click", function () { goTo("send"); });
+  }
+
+  // ---------- Event setup (shown on Send Photos and Guests until an event exists) ----------
+  function renderEventSetup(container) {
+    var options = SHOOT_TYPES.map(function (t) {
+      return '<option value="' + t.id + '"' + (t.id === state.shootTypeId ? " selected" : "") + '>' + t.name + '</option>';
+    }).join("");
+    container.innerHTML =
+      '<div class="hint"><strong>Start an event first.</strong> Type the event name at the top, pick the type, and tap Start Event. ' +
+        'This creates the event folder on your website; each guest gets their own gallery inside it, named <strong>' +
+        escapeHtml(namePrefix(state.eventName)) + '_0001_…</strong>, <strong>_0002_…</strong>, and so on.</div>' +
+      '<div class="field-label">Event type</div>' +
+      '<select id="shootTypeSelect">' + options + '</select>' +
+      '<button class="btn btn-accent btn-block" id="startEventBtn" style="margin-top:14px;">Start Event</button>' +
+      '<div id="eventSetupMsg"></div>';
+
+    document.getElementById("shootTypeSelect").addEventListener("change", function (e) {
+      state.shootTypeId = parseInt(e.target.value, 10);
+      saveState();
+    });
+    document.getElementById("startEventBtn").addEventListener("click", async function () {
+      var btn = this;
+      var msg = document.getElementById("eventSetupMsg");
+      state.eventName = eventNameInput.value.trim() || "Untitled Event";
+      btn.disabled = true;
+      msg.innerHTML = '<div class="send-msg ok">Creating event folder…</div>';
+      try {
+        var resp = await apiRequestJson("POST", "/folder", { parentId: ROOT_FOLDER_ID, name: state.eventName });
+        state.eventFolderId = resp.id;
+        state.guestPrefix = namePrefix(state.eventName);
+        state.guestCounter = 0;
+        goTo("send");
+      } catch (err) {
+        msg.innerHTML = '<div class="send-msg err">Couldn\'t create the event folder: ' + escapeHtml(err.message) + '</div>';
+        btn.disabled = false;
+      }
     });
   }
 
-  // ---------- Send Photos tab ----------
+  // ---------- Send Photos (step 1: shoot, select, upload) ----------
   var photoFileInput = document.getElementById("photoFileInput");
   photoFileInput.addEventListener("change", function (e) {
-    photoObjectUrls.forEach(function (u) { URL.revokeObjectURL(u); });
-    photoObjectUrls = [];
     pendingPhotoFiles = Array.prototype.slice.call(e.target.files || []);
     photoFileInput.value = "";
     render();
   });
 
   function renderSendTab(container) {
-    var wrap = document.createElement("div");
+    if (!state.appKey || !state.userKey) { notConnected(container); return; }
+    if (!state.eventFolderId) { renderEventSetup(container); return; }
 
-    if (state.guests.length === 0) {
-      wrap.innerHTML = '<div class="empty-state"><div class="big-emoji">📤</div>Add a guest first — photos upload straight into their gallery.</div>';
-      container.innerHTML = ""; container.appendChild(wrap); return;
-    }
+    if (sendTargetId !== "__new" && !state.guests.some(function (g) { return g.id === sendTargetId; })) sendTargetId = "__new";
 
-    var targetId = state.currentGuestId && state.guests.some(function (g) { return g.id === state.currentGuestId; })
-      ? state.currentGuestId : state.guests[0].id;
+    var options = '<option value="__new">＋ New guest (' + escapeHtml(nextGuestPreview()) + ')</option>' +
+      state.guests.slice().reverse().map(function (g) {
+        return '<option value="' + g.id + '">Add to ' + escapeHtml(g.label) + ' · ' + (g.photoCount || 0) + ' photos</option>';
+      }).join("");
 
-    var guestOptions = state.guests.map(function (g) {
-      return '<option value="' + g.id + '"' + (g.id === targetId ? " selected" : "") + '>' + escapeHtml(g.label) + ' (' + (g.photoCount || 0) + ' uploaded)</option>';
-    }).join("");
-
-    wrap.innerHTML =
-      '<div class="hint" style="margin-bottom:14px;">Photos upload straight into the selected guest\'s Zenfolio gallery — no extra matching step.</div>' +
-      '<div class="field-label">Upload to</div>' +
-      '<select id="targetGuestSelect">' + guestOptions + '</select>' +
-      '<label class="btn btn-accent btn-block" for="photoFileInput" id="pickPhotosBtn" style="margin-top:14px;">📷 Select Photos</label>' +
-      '<button class="btn btn-block" id="sendAddGuestBtn" style="margin-top:10px;">＋ Add Next Guest</button>' +
-      '<div id="photoGridArea"></div>';
-
-    container.innerHTML = ""; container.appendChild(wrap);
-    document.getElementById("sendAddGuestBtn").addEventListener("click", addGuest);
+    container.innerHTML =
+      '<div class="send-wrap">' +
+        '<div class="field-label" style="margin-top:0;">Upload to</div>' +
+        '<select id="targetGuestSelect">' + options + '</select>' +
+        '<label class="btn btn-accent btn-block" for="photoFileInput" style="margin-top:10px;">📷 Select Photos</label>' +
+        '<div id="photoGridArea" class="grid-area"></div>' +
+      '</div>';
 
     var targetSelect = document.getElementById("targetGuestSelect");
-    targetSelect.addEventListener("change", function () {
-      state.currentGuestId = targetSelect.value;
-      saveState();
-    });
+    targetSelect.value = sendTargetId;
+    targetSelect.addEventListener("change", function () { sendTargetId = targetSelect.value; });
 
     var gridArea = document.getElementById("photoGridArea");
-    if (pendingPhotoFiles.length === 0) return;
+    if (pendingPhotoFiles.length === 0) {
+      gridArea.innerHTML =
+        '<div class="hint" style="margin-top:12px;"><strong>How it works:</strong> photograph your guest, tap <strong>Select Photos</strong> and pick their shots, then tap <strong>Upload</strong>. ' +
+        'That creates their gallery on your website and shows their QR code to scan.</div>';
+      return;
+    }
 
-    // Upload button + status go ABOVE the thumbnails so they're never buried under a long burst
+    var files = pendingPhotoFiles;
     var summary = document.createElement("div");
     summary.className = "send-summary";
-    summary.textContent = pendingPhotoFiles.length + " photo(s) ready";
+    summary.textContent = files.length + " photo(s) selected";
 
     var uploadBtn = document.createElement("button");
     uploadBtn.className = "btn btn-accent btn-block";
-    uploadBtn.style.marginTop = "12px";
-    uploadBtn.textContent = "⬆ Upload " + pendingPhotoFiles.length + " to " + (state.guests.find(function (g) { return g.id === targetSelect.value; }) || {}).label;
+    uploadBtn.style.marginTop = "8px";
+    uploadBtn.textContent = "⬆ Upload " + files.length + " & Show QR";
 
     var msgArea = document.createElement("div");
-
+    var scroll = document.createElement("div");
+    scroll.className = "grid-scroll";
     var grid = document.createElement("div");
     grid.className = "photo-grid";
-    var cellsByIndex = [];
-    var sentFlags = []; // which photos already uploaded, so a retry never duplicates them
+    scroll.appendChild(grid);
+
+    var cells = [];
+    var sentFlags = [];   // a retry never re-sends photos that already went through
+    var uploadGuest = null;
 
     function setCellBadge(cell, cls, text) {
       var old = cell.querySelectorAll(".badge, .spin");
@@ -936,11 +705,10 @@
       b.textContent = text;
       cell.appendChild(b);
     }
-
-    // Draw small thumbnails instead of decoding full-size camera files (keeps the phone fast)
+    // Small thumbnails instead of decoding full-size camera files (keeps the phone fast)
     function makeThumb(file, img) {
       if (!window.createImageBitmap) return;
-      createImageBitmap(file, { resizeWidth: 180, resizeQuality: "low" }).then(function (bmp) {
+      createImageBitmap(file, { resizeWidth: 160, resizeQuality: "low" }).then(function (bmp) {
         var c = document.createElement("canvas");
         c.width = bmp.width; c.height = bmp.height;
         c.getContext("2d").drawImage(bmp, 0, 0);
@@ -948,94 +716,221 @@
         if (bmp.close) bmp.close();
       }).catch(function () { /* leave placeholder */ });
     }
-
-    pendingPhotoFiles.forEach(function (file) {
+    files.forEach(function (file) {
       var cell = document.createElement("div");
       cell.className = "photo-cell";
-      cell.style.background = "var(--surface-2)";
       var img = document.createElement("img");
       img.alt = file.name;
       cell.appendChild(img);
       setCellBadge(cell, "badge badge-new", "New");
       grid.appendChild(cell);
-      cellsByIndex.push(cell);
+      cells.push(cell);
       makeThumb(file, img);
     });
 
-    gridArea.innerHTML = "";
     gridArea.appendChild(summary);
     gridArea.appendChild(uploadBtn);
     gridArea.appendChild(msgArea);
-    gridArea.appendChild(grid);
+    gridArea.appendChild(scroll);
 
     uploadBtn.addEventListener("click", async function () {
-      var guest = state.guests.find(function (g) { return g.id === targetSelect.value; });
-      if (!guest) return;
       uploadBtn.disabled = true;
       targetSelect.disabled = true;
-      var batchTimestamp = Date.now();
-      var successCount = 0, errorCount = 0, lastError = "";
+      msgArea.innerHTML = "";
 
-      for (var i = 0; i < pendingPhotoFiles.length; i++) {
-        if (sentFlags[i]) continue;
-        var file = pendingPhotoFiles[i];
-        var cell = cellsByIndex[i];
-        setCellBadge(cell, "spin", "Uploading…");
-        uploadBtn.textContent = "Uploading " + (i + 1) + " of " + pendingPhotoFiles.length + "…";
-        try {
-          var fd = new FormData();
-          fd.append("galleryId", guest.galleryId);
-          fd.append("batchTimestamp", String(batchTimestamp));
-          fd.append("defaultCover", (guest.photoCount === 0 && i === 0) ? "true" : "false");
-          fd.append("photo", file, file.name); // must be last field
-          var res;
+      if (!uploadGuest) {
+        if (targetSelect.value === "__new") {
+          uploadBtn.textContent = "Creating gallery…";
           try {
-            res = await fetch(API_BASE + "/photo", {
-              method: "POST",
-              headers: apiHeaders(),
-              body: fd
-            });
-          } catch (netErr) {
-            throw new Error(NETWORK_ERROR + " [" + (netErr && netErr.message ? netErr.message : netErr) + "]");
+            uploadGuest = await createGuestGallery();
+          } catch (err) {
+            msgArea.innerHTML = '<div class="send-msg err">Couldn\'t create the guest gallery: ' + escapeHtml(err.message) + '</div>';
+            uploadBtn.disabled = false;
+            targetSelect.disabled = false;
+            uploadBtn.textContent = "⬆ Try again";
+            return;
           }
-          if (!res.ok) {
-            var errText = await res.text();
-            throw new Error("HTTP " + res.status + (errText ? (" — " + errText.slice(0, 120)) : ""));
-          }
+        } else {
+          uploadGuest = state.guests.find(function (g) { return g.id === targetSelect.value; });
+          if (!uploadGuest) { uploadBtn.disabled = false; targetSelect.disabled = false; return; }
+        }
+      }
+
+      var guest = uploadGuest;
+      var batchTimestamp = Date.now();
+      var okCount = 0, errorCount = 0, lastError = "";
+      for (var i = 0; i < files.length; i++) {
+        if (sentFlags[i]) continue;
+        setCellBadge(cells[i], "spin", "Uploading…");
+        uploadBtn.textContent = "Uploading " + (i + 1) + " of " + files.length + "…";
+        try {
+          await uploadPhoto(guest, files[i], batchTimestamp, guest.photoCount === 0 && okCount === 0);
           guest.photoCount = (guest.photoCount || 0) + 1;
           sentFlags[i] = true;
-          successCount++;
-          setCellBadge(cell, "badge badge-sent", "Sent");
+          okCount++;
+          setCellBadge(cells[i], "badge badge-sent", "Sent");
         } catch (err) {
           errorCount++;
           lastError = err.message;
-          setCellBadge(cell, "badge badge-err", "Failed");
+          setCellBadge(cells[i], "badge badge-err", "Failed");
         }
       }
 
       state.lastSyncAt = Date.now();
       saveState();
+      renderStatusRow();
 
       if (errorCount === 0) {
-        guest.status = "shown";   // they've been photographed and uploaded, so they're done
-        saveState();
-        msgArea.innerHTML =
-          '<div class="send-msg ok">Uploaded ' + successCount + ' photo(s) to ' + escapeHtml(guest.label) + '\'s gallery.</div>' +
-          '<div class="btn-row" style="margin-top:10px;">' +
-            '<button class="btn btn-accent" id="afterUploadAddBtn" style="flex:1;">＋ Add Next Guest</button>' +
-            '<button class="btn" id="afterUploadNextBtn" style="flex:1;">Back to Next Up</button>' +
-          '</div>';
-        document.getElementById("afterUploadAddBtn").addEventListener("click", addGuest);
-        document.getElementById("afterUploadNextBtn").addEventListener("click", function () {
-          state.activeTab = "next"; saveState(); render();
-        });
-      } else {
-        msgArea.innerHTML = '<div class="send-msg err">' + successCount + ' uploaded, ' + errorCount + ' failed. Last error: ' + escapeHtml(lastError) + '</div>';
+        // Done: clear the selection and show this guest's QR code
+        pendingPhotoFiles = [];
+        sendTargetId = "__new";
+        state.currentGuestId = guest.id;
+        goTo("qr");
+        return;
       }
-      renderStatusRow();
+
+      msgArea.innerHTML =
+        '<div class="send-msg err">' + errorCount + ' photo(s) failed. ' + escapeHtml(lastError) + '</div>' +
+        '<button class="btn btn-block" id="showQrAnywayBtn" style="margin-top:8px;">Show ' + escapeHtml(guest.label) + '\'s QR anyway</button>';
+      document.getElementById("showQrAnywayBtn").addEventListener("click", function () {
+        state.currentGuestId = guest.id;
+        goTo("qr");
+      });
       uploadBtn.disabled = false;
-      targetSelect.disabled = false;
-      uploadBtn.textContent = errorCount === 0 ? "✓ Done — upload more?" : "⬆ Retry upload to " + guest.label;
+      uploadBtn.textContent = "⬆ Retry the failed photo(s)";
+    });
+  }
+
+  // ---------- QR Code (step 2: guest scans) ----------
+  function renderQrTab(container) {
+    if (state.guests.length === 0) {
+      container.innerHTML =
+        '<div class="empty-state"><div class="big-emoji">🎫</div>Each guest\'s QR code appears here after you upload their photos.</div>' +
+        '<button class="btn btn-accent btn-block" id="qrGoSendBtn">📷 Select Photos</button>';
+      document.getElementById("qrGoSendBtn").addEventListener("click", function () { goTo("send"); });
+      return;
+    }
+
+    var current = state.guests.find(function (g) { return g.id === state.currentGuestId; }) || state.guests[state.guests.length - 1];
+    state.currentGuestId = current.id;
+    var idx = state.guests.indexOf(current);
+    var n = state.guests.length;
+
+    container.innerHTML =
+      '<div class="spotlight-wrap">' +
+        '<div class="ticket">' +
+          '<div class="ticket-stub">' +
+            '<div class="ticket-eyebrow">Scan to see your photos</div>' +
+            '<div class="ticket-label">' + escapeHtml(current.label).replace(/_/g, "_<wbr>") + '</div>' +
+          '</div>' +
+          '<div class="ticket-perf"></div>' +
+          '<div class="ticket-qr"><img src="' + current.qrDataUrl + '" alt="QR code for ' + escapeHtml(current.label) + '" /></div>' +
+        '</div>' +
+        '<div class="progress-line">' + (current.photoCount || 0) + ' PHOTOS · GUEST ' + (idx + 1) + ' OF ' + n + '</div>' +
+        '<div class="spotlight-actions">' +
+          '<button class="btn btn-accent btn-block" id="nextGuestBtn">📷 Next Guest — Select Photos</button>' +
+          '<div class="btn-row">' +
+            '<button class="btn" id="prevGuestBtn"' + (idx === 0 ? " disabled" : "") + '>← Previous</button>' +
+            '<button class="btn" id="laterGuestBtn"' + (idx === n - 1 ? " disabled" : "") + '>Next →</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("nextGuestBtn").addEventListener("click", function () {
+      pendingPhotoFiles = [];
+      sendTargetId = "__new";
+      goTo("send");
+    });
+    document.getElementById("prevGuestBtn").addEventListener("click", function () {
+      if (idx > 0) { state.currentGuestId = state.guests[idx - 1].id; saveState(); render(); }
+    });
+    document.getElementById("laterGuestBtn").addEventListener("click", function () {
+      if (idx < n - 1) { state.currentGuestId = state.guests[idx + 1].id; saveState(); render(); }
+    });
+  }
+
+  // ---------- Guests (list, event setup, new event) ----------
+  function renderGuestsTab(container, filterText) {
+    if (!state.appKey || !state.userKey) { notConnected(container); return; }
+    if (!state.eventFolderId) { renderEventSetup(container); return; }
+
+    var q = (filterText || "").toLowerCase();
+    var guests = state.guests.slice().reverse().filter(function (g) { return g.label.toLowerCase().indexOf(q) !== -1; });
+
+    var html = '';
+    if (state.guests.length > 0) {
+      html += '<input type="search" id="guestSearch" placeholder="Search guests…" value="' + escapeHtml(filterText || "") + '" style="margin-bottom:10px;" />';
+    } else {
+      html += '<div class="hint" style="margin-bottom:10px;">No guests yet. Upload photos on <strong>Send Photos</strong> and each guest appears here.</div>';
+    }
+    html += '<div id="guestList">';
+    if (state.guests.length > 0 && guests.length === 0) html += '<div class="empty-state">No guests match "' + escapeHtml(filterText) + '".</div>';
+    guests.forEach(function (g) {
+      html +=
+        '<div class="guest-row">' +
+          '<div class="guest-thumb"><img src="' + g.qrDataUrl + '" alt="" /></div>' +
+          '<div class="guest-info">' +
+            '<div class="guest-label">' + escapeHtml(g.label) + '</div>' +
+            '<span class="chip' + (g.photoCount ? '' : ' chip-empty') + '">' + (g.photoCount || 0) + ' photos</span>' +
+          '</div>' +
+          '<button class="btn btn-ghost" style="min-height:auto;padding:8px 10px;" data-action="show" data-id="' + g.id + '">QR</button>' +
+          '<button class="icon-btn" data-action="remove" data-id="' + g.id + '" aria-label="Remove from this list">✕</button>' +
+        '</div>';
+    });
+    html += '</div>';
+    html +=
+      '<button class="btn btn-block" id="addEmptyGuestBtn" style="margin-top:8px;">＋ Guest without photos (QR first)</button>' +
+      '<div style="text-align:center;margin-top:8px;"><button class="btn btn-danger-ghost" id="resetEventBtn" style="min-height:auto;">Start a new event…</button></div>';
+    container.innerHTML = html;
+
+    var searchEl = document.getElementById("guestSearch");
+    if (searchEl) {
+      searchEl.addEventListener("input", function () { renderGuestsTab(container, searchEl.value); });
+      if (filterText) { searchEl.focus(); searchEl.setSelectionRange(filterText.length, filterText.length); }
+    }
+
+    container.querySelectorAll('[data-action="show"]').forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.currentGuestId = btn.getAttribute("data-id");
+        goTo("qr");
+      });
+    });
+    container.querySelectorAll('[data-action="remove"]').forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-id");
+        var g = state.guests.find(function (x) { return x.id === id; });
+        if (!g) return;
+        if (!confirm('Remove "' + g.label + '" from this list? Their gallery on your website is NOT deleted — do that in Zenfolio if you want it gone.')) return;
+        state.guests = state.guests.filter(function (x) { return x.id !== id; });
+        if (state.currentGuestId === id) state.currentGuestId = null;
+        saveState();
+        render();
+      });
+    });
+    document.getElementById("addEmptyGuestBtn").addEventListener("click", async function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = "Creating gallery…";
+      try {
+        var g = await createGuestGallery();
+        state.currentGuestId = g.id;
+        goTo("qr");
+      } catch (err) {
+        alert("Couldn't create the guest gallery: " + err.message);
+        render();
+      }
+    });
+    document.getElementById("resetEventBtn").addEventListener("click", function () {
+      if (!confirm("Start a new event? This clears the guest list on this phone. Galleries already on your website are untouched.")) return;
+      var kept = { appKey: state.appKey, userKey: state.userKey, shootTypeId: state.shootTypeId };
+      state = Object.assign(defaultState(), kept);
+      pendingPhotoFiles = [];
+      sendTargetId = "__new";
+      saveState();
+      eventNameInput.value = state.eventName;
+      eventNameInput.focus();
+      eventNameInput.select();
+      render();
     });
   }
 
@@ -1044,19 +939,18 @@
     updateTabHighlight();
     renderStatusRow();
     var main = document.getElementById("main");
-    if (state.activeTab === "settings") { renderSettingsTab(main); return; }
-    if (state.activeTab === "guests") renderGuestsTab(main, "");
-    else if (state.activeTab === "next") renderNextTab(main);
+    main.scrollTop = 0;
+    if (state.activeTab === "settings") renderSettingsTab(main);
+    else if (state.activeTab === "qr") renderQrTab(main);
+    else if (state.activeTab === "guests") renderGuestsTab(main, "");
     else renderSendTab(main);
   }
 
-  // Regenerate QR data URLs on load for any guest missing one (e.g. state restored without it)
+  state.appKey = cleanKey(state.appKey);
+  state.userKey = cleanKey(state.userKey);
   state.guests.forEach(function (g) {
     if (!g.qrDataUrl && g.url) g.qrDataUrl = generateQrDataUrl(g.url, 240);
   });
-
-  state.appKey = cleanKey(state.appKey);
-  state.userKey = cleanKey(state.userKey);
   document.getElementById("appVersion").textContent = APP_VERSION;
   if (!state.appKey || !state.userKey) state.activeTab = "settings";
   render();
