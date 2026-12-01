@@ -327,7 +327,7 @@
 <div class="app">
   <header>
     <div class="eyebrow-row">
-      <div class="eyebrow"><span class="dot"></span> Shutter Relay</div>
+      <div class="eyebrow"><span class="dot"></span> Shutter Relay <span id="appVersion" style="color:var(--text-dim);letter-spacing:0.06em;"></span></div>
       <button class="gear-btn" id="settingsBtn" aria-label="Zenfolio connection settings">⚙</button>
     </div>
     <input class="event-name" id="eventName" type="text" value="Untitled Event" aria-label="Event name" />
@@ -363,6 +363,15 @@
     { id: 38, name: "Prom" }, { id: 39, name: "Religious" }, { id: 40, name: "Reunion" },
     { id: 41, name: "School" }, { id: 43, name: "Sport" }, { id: 46, name: "Theater" }
   ];
+
+  var APP_VERSION = "v5";
+
+  // Pasted keys sometimes carry invisible characters (line breaks, zero-width spaces).
+  // Browsers refuse to send headers containing those, which surfaces as "Failed to fetch".
+  function cleanKey(k) {
+    return String(k || "").replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]/g, "");
+  }
+  function keyLooksValid(k) { return /^[0-9a-f]{64}$/i.test(k); }
 
   var NETWORK_ERROR = "Couldn't reach Zenfolio. Check your signal. If this page is open inside Claude, open the hosted copy in Chrome instead (Claude's viewer blocks calls to Zenfolio).";
 
@@ -419,7 +428,7 @@
     try {
       res = await fetch(API_BASE + path, opts);
     } catch (e) {
-      throw new Error(NETWORK_ERROR);
+      throw new Error(NETWORK_ERROR + " [" + (e && e.message ? e.message : e) + "]");
     }
     var text = await res.text();
     var data = null;
@@ -511,17 +520,40 @@
       '<input type="password" id="userKeyInput" placeholder="User API Key" value="' + escapeHtml(state.userKey) + '" />' +
       '<div class="btn-row" style="margin-top:16px;">' +
         '<button class="btn btn-accent" id="saveKeysBtn" style="flex:1;">Save</button>' +
+        '<button class="btn" id="testConnBtn" style="flex:1;">Test Connection</button>' +
         '<button class="btn" id="backFromSettingsBtn" style="flex:1;">Back</button>' +
       '</div>' +
       '<div id="settingsMsg"></div>';
     container.innerHTML = "";
     container.appendChild(wrap);
 
-    document.getElementById("saveKeysBtn").addEventListener("click", function () {
-      state.appKey = document.getElementById("appKeyInput").value.trim();
-      state.userKey = document.getElementById("userKeyInput").value.trim();
+    function saveKeys() {
+      state.appKey = cleanKey(document.getElementById("appKeyInput").value);
+      state.userKey = cleanKey(document.getElementById("userKeyInput").value);
       saveState();
-      document.getElementById("settingsMsg").innerHTML = '<div class="send-msg ok">Saved.</div>';
+      var problems = [];
+      if (!keyLooksValid(state.appKey)) problems.push("Application key is " + state.appKey.length + " characters (expected 64 letters/numbers)");
+      if (!keyLooksValid(state.userKey)) problems.push("User key is " + state.userKey.length + " characters (expected 64 letters/numbers)");
+      return problems;
+    }
+    document.getElementById("saveKeysBtn").addEventListener("click", function () {
+      var problems = saveKeys();
+      document.getElementById("settingsMsg").innerHTML = problems.length
+        ? '<div class="send-msg err">Saved, but check: ' + escapeHtml(problems.join("; ")) + '.</div>'
+        : '<div class="send-msg ok">Saved.</div>';
+    });
+    document.getElementById("testConnBtn").addEventListener("click", async function () {
+      var msg = document.getElementById("settingsMsg");
+      var problems = saveKeys();
+      msg.innerHTML = '<div class="send-msg ok">Testing…</div>';
+      try {
+        await apiRequestJson("GET", "/connection", undefined);
+        msg.innerHTML = '<div class="send-msg ok">Connected to Zenfolio. You\'re good to start an event.</div>';
+      } catch (err) {
+        msg.innerHTML = '<div class="send-msg err">' + escapeHtml(err.message) +
+          (problems.length ? '<br>Also: ' + escapeHtml(problems.join("; ")) : '') +
+          '<br><span style="opacity:.8">App ' + APP_VERSION + ' · ' + escapeHtml(location.host || "local file") + '</span></div>';
+      }
     });
     document.getElementById("backFromSettingsBtn").addEventListener("click", function () {
       state.activeTab = "guests";
@@ -964,7 +996,7 @@
               body: fd
             });
           } catch (netErr) {
-            throw new Error(NETWORK_ERROR);
+            throw new Error(NETWORK_ERROR + " [" + (netErr && netErr.message ? netErr.message : netErr) + "]");
           }
           if (!res.ok) {
             var errText = await res.text();
@@ -1023,6 +1055,9 @@
     if (!g.qrDataUrl && g.url) g.qrDataUrl = generateQrDataUrl(g.url, 240);
   });
 
+  state.appKey = cleanKey(state.appKey);
+  state.userKey = cleanKey(state.userKey);
+  document.getElementById("appVersion").textContent = APP_VERSION;
   if (!state.appKey || !state.userKey) state.activeTab = "settings";
   render();
   setInterval(renderStatusRow, 30000);
