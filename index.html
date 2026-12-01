@@ -138,6 +138,10 @@
     font-family: 'Big Shoulders Display', system-ui, sans-serif;
   }
   .event-name:focus { outline: none; border-bottom: 2px solid var(--accent); }
+  .name-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .name-row .event-name { flex: 1; min-width: 0; margin-top: 0; }
+  .folder-btn { min-height: 34px; padding: 6px 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+  .folder-btn.done { background: var(--success-soft); border-color: transparent; color: var(--success); }
   .status-row {
     display: flex;
     flex-wrap: wrap;
@@ -149,7 +153,7 @@
   }
   .status-row b { color: var(--text); font-weight: 600; }
 
-  main { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px; }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 18px; }
 
   .hint {
     background: var(--surface-2);
@@ -252,10 +256,10 @@
   .ticket-perf::before { left: -9px; }
   .ticket-perf::after { right: -9px; }
   /* QR stays on white so any phone camera can read it, in light or dark mode */
-  .ticket-qr { background: #ffffff; padding: 14px; display: flex; align-items: center; justify-content: center; }
-  .ticket-qr img { display: block; width: 200px; width: min(220px, 30vh, 62vw); width: min(220px, 30dvh, 62vw); }
-  .progress-line { margin-top: 10px; font-size: 12px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; text-align: center; }
-  .spotlight-actions { width: 100%; max-width: 290px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .ticket-qr { background: #ffffff; padding: 12px; display: flex; align-items: center; justify-content: center; }
+  .ticket-qr img { display: block; width: 180px; width: min(220px, 26vh, 62vw); width: min(220px, 26dvh, 62vw); }
+  .progress-line { margin-top: 8px; font-size: 12px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; text-align: center; }
+  .spotlight-actions { width: 100%; max-width: 290px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 
   /* ---- Guests list ---- */
   .guest-row {
@@ -307,7 +311,10 @@
       <div class="eyebrow"><span class="dot"></span> Shutter Relay <span id="appVersion" style="color:var(--text-dim);letter-spacing:0.06em;"></span></div>
       <button class="gear-btn" id="settingsBtn" aria-label="Zenfolio connection settings">⚙</button>
     </div>
-    <input class="event-name" id="eventName" type="text" value="Untitled Event" aria-label="Event name" />
+    <div class="name-row">
+      <input class="event-name" id="eventName" type="text" value="Untitled Event" aria-label="Event name" />
+      <button class="btn folder-btn" id="folderBtn" type="button">Create Folder</button>
+    </div>
     <div class="status-row" id="statusRow"></div>
   </header>
 
@@ -327,7 +334,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "v6";
+  var APP_VERSION = "v7";
   var STORAGE_KEY = "shutterRelay.v2";
   var API_BASE = "https://app.zenfolio.com/api/public-api/v1.0";
   var ROOT_FOLDER_ID = "861489fd-b582-4805-8be8-81775bf91cd4";
@@ -360,6 +367,7 @@
       userKey: "",
       eventName: "Untitled Event",
       eventFolderId: null,
+      folderName: "",     // event name the current folder was created with
       shootTypeId: 44,
       activeTab: "send",
       guests: [],          // {id, galleryId, alias, url, label, photoCount, qrDataUrl}
@@ -517,6 +525,64 @@
   });
   document.getElementById("settingsBtn").addEventListener("click", function () { goTo("settings"); });
 
+  var folderBtn = document.getElementById("folderBtn");
+  function typedEventName() { return eventNameInput.value.trim() || "Untitled Event"; }
+
+  function updateFolderBtn() {
+    var connected = state.appKey && state.userKey;
+    folderBtn.disabled = !connected || creatingFolder;
+    folderBtn.classList.remove("btn-accent", "done");
+    if (creatingFolder) { folderBtn.textContent = "Creating…"; return; }
+    if (!state.eventFolderId) {
+      folderBtn.textContent = "Create Folder";
+      folderBtn.classList.add("btn-accent");
+    } else if (typedEventName() === state.folderName) {
+      folderBtn.textContent = "✓ Folder";
+      folderBtn.classList.add("done");
+    } else {
+      folderBtn.textContent = "New Folder";
+      folderBtn.classList.add("btn-accent");
+    }
+  }
+
+  var creatingFolder = false;
+  async function createEventFolder() {
+    var name = typedEventName();
+    if (state.eventFolderId) {
+      if (name === state.folderName) {
+        alert('The folder "' + name + '" is already created. To start another event, type a new name in the box first.');
+        return;
+      }
+      if (!confirm('Create a new event folder "' + name + '"? The guest list on this phone will be cleared. Galleries already on your website are untouched.')) return;
+    }
+    creatingFolder = true;
+    updateFolderBtn();
+    try {
+      var resp = await apiRequestJson("POST", "/folder", { parentId: ROOT_FOLDER_ID, name: name });
+      var kept = { appKey: state.appKey, userKey: state.userKey, shootTypeId: state.shootTypeId };
+      state = Object.assign(defaultState(), kept);
+      state.eventName = name;
+      state.folderName = name;
+      state.eventFolderId = resp.id;
+      state.guestPrefix = namePrefix(name);
+      state.guestCounter = 0;
+      pendingPhotoFiles = [];
+      sendTargetId = "__new";
+      eventNameInput.blur();
+      creatingFolder = false;
+      goTo("send");
+    } catch (err) {
+      creatingFolder = false;
+      updateFolderBtn();
+      alert("Couldn't create the event folder: " + err.message);
+    }
+  }
+  folderBtn.addEventListener("click", createEventFolder);
+  eventNameInput.addEventListener("input", updateFolderBtn);
+  eventNameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); if (!folderBtn.disabled) createEventFolder(); }
+  });
+
   function formatMinutesAgo(ts) {
     var mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
     if (mins < 1) return "just now";
@@ -606,34 +672,13 @@
       return '<option value="' + t.id + '"' + (t.id === state.shootTypeId ? " selected" : "") + '>' + t.name + '</option>';
     }).join("");
     container.innerHTML =
-      '<div class="hint"><strong>Start an event first.</strong> Type the event name at the top, pick the type, and tap Start Event. ' +
-        'This creates the event folder on your website; each guest gets their own gallery inside it, named <strong>' +
-        escapeHtml(namePrefix(state.eventName)) + '_0001_…</strong>, <strong>_0002_…</strong>, and so on.</div>' +
+      '<div class="hint"><strong>Start an event:</strong> pick the event type below, type the event name at the top, and tap <strong>Create Folder</strong>. ' +
+        'That makes the event folder on your website; each guest then gets their own gallery inside it.</div>' +
       '<div class="field-label">Event type</div>' +
-      '<select id="shootTypeSelect">' + options + '</select>' +
-      '<button class="btn btn-accent btn-block" id="startEventBtn" style="margin-top:14px;">Start Event</button>' +
-      '<div id="eventSetupMsg"></div>';
-
+      '<select id="shootTypeSelect">' + options + '</select>';
     document.getElementById("shootTypeSelect").addEventListener("change", function (e) {
       state.shootTypeId = parseInt(e.target.value, 10);
       saveState();
-    });
-    document.getElementById("startEventBtn").addEventListener("click", async function () {
-      var btn = this;
-      var msg = document.getElementById("eventSetupMsg");
-      state.eventName = eventNameInput.value.trim() || "Untitled Event";
-      btn.disabled = true;
-      msg.innerHTML = '<div class="send-msg ok">Creating event folder…</div>';
-      try {
-        var resp = await apiRequestJson("POST", "/folder", { parentId: ROOT_FOLDER_ID, name: state.eventName });
-        state.eventFolderId = resp.id;
-        state.guestPrefix = namePrefix(state.eventName);
-        state.guestCounter = 0;
-        goTo("send");
-      } catch (err) {
-        msg.innerHTML = '<div class="send-msg err">Couldn\'t create the event folder: ' + escapeHtml(err.message) + '</div>';
-        btn.disabled = false;
-      }
     });
   }
 
@@ -927,16 +972,17 @@
       pendingPhotoFiles = [];
       sendTargetId = "__new";
       saveState();
-      eventNameInput.value = state.eventName;
-      eventNameInput.focus();
-      eventNameInput.select();
+      eventNameInput.value = "";
+      eventNameInput.placeholder = "New event name";
       render();
+      eventNameInput.focus();
     });
   }
 
   // ---------- Render ----------
   function render() {
     updateTabHighlight();
+    updateFolderBtn();
     renderStatusRow();
     var main = document.getElementById("main");
     main.scrollTop = 0;
@@ -946,6 +992,7 @@
     else renderSendTab(main);
   }
 
+  if (state.eventFolderId && !state.folderName) state.folderName = state.eventName;
   state.appKey = cleanKey(state.appKey);
   state.userKey = cleanKey(state.userKey);
   state.guests.forEach(function (g) {
